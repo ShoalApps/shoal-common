@@ -40,6 +40,8 @@ dependencies {
     implementation("androidx.compose.animation:animation")
     implementation("androidx.graphics:graphics-shapes:1.1.0")
     implementation("io.coil-kt.coil3:coil-compose:3.6.3")
+    // Material's own colour maths, for the theme packs' schemes. Plain Kotlin: no Compose of its own.
+    implementation("com.materialkolor:material-color-utilities-android:5.0.1")
 }
 
 publishing {

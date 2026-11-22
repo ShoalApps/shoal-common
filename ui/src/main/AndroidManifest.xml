@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Shoal shares plugins (and accounts) only with apps signed with the same key. -->
+    <uses-permission android:name="io.github.shoalapps.permission.ACCOUNTS" />
+    <queries>
+        <provider android:authorities="io.github.shoalapps.shoal.plugins" />
+        <provider android:authorities="io.github.shoalapps.shoal.debug.plugins" />
+    </queries>
     <application>
         <!-- For GitHubUpdater. Apps that never install their own updates simply never receive it. -->
         <receiver
