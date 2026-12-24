@@ -27,7 +27,7 @@ import io.github.shoalapps.common.ui.LocalisedIcon as Icon
 import io.github.shoalapps.common.ui.LocalisedText as Text
 
 /*
- * The settings tiles every Shoal app uses: titled groups of Material 3 Expressive segmented list
+ * The settings tiles every Cuttle app uses: titled groups of Material 3 Expressive segmented list
  * items, rounded tiles with small gaps, the outer corners rounder than the inner ones. Text is
  * passed in English and localised from the app's own catalogue.
  */

@@ -56,8 +56,8 @@ publishing {
                 from(components["release"])
             }
             pom {
-                name = "Shoal UI"
-                description = "Shared Android Compose components for Shoal apps"
+                name = "Cuttle Apps UI"
+                description = "Shared Android Compose components for Cuttle Apps"
                 url = "https://github.com/ShoalApps/shoal-common"
                 licenses {
                     license {

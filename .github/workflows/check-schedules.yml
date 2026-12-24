@@ -1,4 +1,4 @@
-name: Check schedules across Shoal
+name: Check schedules across Cuttle Apps
 
 # A stopped schedule is silent, so look at every repo weekly. If anything has stopped, this run
 # fails, which emails the owner, and one issue here says what to do. Public data only, no secrets.
@@ -24,9 +24,9 @@ jobs:
           problems=""
           # Repos whose schedules matter. Archived-for-now apps have nothing to keep up with.
           for repo in squill angelfish butterflyfish shoal shoal-common shoalapps.github.io; do
-            stopped=$(gh api --paginate "repos/ShoalApps/$repo/actions/workflows" --jq '.workflows[] | select(.state == "disabled_inactivity") | .path')
+            stopped=$(gh api --paginate "repos/$GITHUB_REPOSITORY_OWNER/$repo/actions/workflows" --jq '.workflows[] | select(.state == "disabled_inactivity") | .path')
             for path in $stopped; do problems+="- \`$repo\`: \`$path\` was switched off by GitHub for inactivity. Run its keep-alive, or enable it in the Actions tab."$'\n'; done
-            last=$(gh run list -R "ShoalApps/$repo" -w "Keep schedules alive" -L 1 --json conclusion,createdAt --jq '.[0] | "\(.conclusion) \(.createdAt)"' 2>/dev/null || true)
+            last=$(gh run list -R "$GITHUB_REPOSITORY_OWNER/$repo" -w "Keep schedules alive" -L 1 --json conclusion,createdAt --jq '.[0] | "\(.conclusion) \(.createdAt)"' 2>/dev/null || true)
             state=${last%% *}; when=${last##* }
             if [ -z "$last" ] || [ "$state" != "success" ]; then
               problems+="- \`$repo\`: its last keep-alive run was \`${state:-missing}\`."$'\n'

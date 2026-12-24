@@ -56,8 +56,8 @@ publishing {
                 from(components["release"])
             }
             pom {
-                name = "Shoal Expressive"
-                description = "Material 3 Expressive shapes and settings tiles shared by Shoal apps"
+                name = "Cuttle Apps Expressive"
+                description = "Material 3 Expressive shapes and settings tiles shared by Cuttle Apps"
                 url = "https://github.com/ShoalApps/shoal-common"
                 licenses {
                     license {

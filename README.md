@@ -1,6 +1,8 @@
-# Shoal common
+# Cuttle Apps common
 
-Shared Android components for Squill, Angelfish, Butterflyfish and Shoal, licensed
+Shared Android components for CuttleTube (`angelfish`), CuttleFeed (`butterflyfish`),
+CuttleNotes (`squill`) and the Cuttle Apps installer (`shoal`). The repositories, packages
+and artifact names keep their original names, so existing installs carry on updating. Licensed
 under GPL-3.0-or-later (see LICENSE). The first component is `SupportCard`:
 it preserves the host theme and accepts app-localised strings, accessibility
 labels, a heart ImageVector and the donation callback. It has no app dependencies
@@ -39,7 +41,7 @@ consent dialog takes the app's own English text and translate function. Construc
 `ErrorReports.Config` (DSN, app tag, version, debug flag and the dialog's text).
 
 `io.github.shoalapps.common.update.GitHubUpdater(repo, asset)` finds, downloads and installs an
-app's newest `build-<n>` release. Its `InstallResultReceiver` is declared in this library's
+app's newest `build-<n>` release, following GitHub to the new address if the repository moves. Its `InstallResultReceiver` is declared in this library's
 manifest, so apps drop their own.
 
 Both are built against Sentry 8.62.0 and OkHttp 4.12.1 with `compileOnly`, so the app supplies
