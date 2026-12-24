@@ -8,6 +8,7 @@ import android.content.pm.PackageInstaller
 import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -18,6 +19,26 @@ data class AppRelease(val build: Int, val apkUrl: String, val pageUrl: String)
 
 /** The build number in a release tag like "build-23", or null for anything else. */
 fun buildOf(tagOrUrl: String): Int? = Regex("""build-(\d+)""").find(tagOrUrl)?.groupValues?.get(1)?.toIntOrNull()
+
+/**
+ * Follows [url] to the release it leads to; [next] gives the address a page redirects to, or null.
+ * A renamed organisation or repository answers with its new address first and the release only
+ * after that, so the download comes from wherever the release really is. Only GitHub is followed.
+ */
+internal fun releaseAt(url: String, asset: String, next: (String) -> String?): AppRelease? {
+    var page = url
+    repeat(MAX_REDIRECTS) {
+        page = next(page) ?: return null
+        if (!page.startsWith("https://github.com/")) return null
+        val (repo, tag) = page.split("/releases/tag/", limit = 2).takeIf { it.size == 2 } ?: return@repeat
+        val build = buildOf(tag) ?: return null
+        return AppRelease(build, "$repo/releases/download/$tag/$asset", page)
+    }
+    return null
+}
+
+/** Enough for a couple of renames, then the release itself. */
+private const val MAX_REDIRECTS = 5
 
 /**
  * Keeps an app up to date from its GitHub Releases. Every push to main publishes a build tagged
@@ -42,12 +63,8 @@ open class GitHubUpdater(private val repo: String, private val asset: String) {
      */
     suspend fun latest(http: OkHttpClient): AppRelease? = withContext(Dispatchers.IO) {
         val client = http.newBuilder().followRedirects(false).followSslRedirects(false).build()
-        val req = Request.Builder().url("$repo/releases/latest").head().build()
-        client.newCall(req).execute().use { resp ->
-            val page = resp.header("Location") ?: return@withContext null
-            val tag = page.substringAfterLast("/tag/", "").ifEmpty { return@withContext null }
-            val build = buildOf(tag) ?: return@withContext null
-            AppRelease(build, "$repo/releases/download/$tag/$asset", page)
+        releaseAt("$repo/releases/latest", asset) { url ->
+            client.newCall(Request.Builder().url(url).head().build()).execute().use { it.header("Location") }
         }
     }
 
@@ -55,24 +72,30 @@ open class GitHubUpdater(private val repo: String, private val asset: String) {
     suspend fun download(http: OkHttpClient, release: AppRelease, dir: File, onProgress: (Float) -> Unit): File =
         withContext(Dispatchers.IO) {
             val out = File(dir, "update-${release.build}.apk")
+            // Only a whole download gets the real name; earlier updates aren't needed any more.
+            dir.listFiles { f -> f.name.matches(OLD_DOWNLOAD) }?.forEach { it.delete() }
+            val partial = File(dir, "${out.name}.part")
             http.newCall(Request.Builder().url(release.apkUrl).build()).execute().use { resp ->
                 check(resp.isSuccessful) { "Download failed (${resp.code})" }
                 val body = resp.body ?: error("Empty download")
                 val total = body.contentLength().takeIf { it > 0 }
-                out.outputStream().use { sink ->
+                partial.outputStream().use { sink ->
                     body.byteStream().use { src ->
                         val buf = ByteArray(64 * 1024)
                         var done = 0L
                         while (true) {
+                            ensureActive()
                             val n = src.read(buf)
                             if (n < 0) break
                             sink.write(buf, 0, n)
                             done += n
                             if (total != null) onProgress(done.toFloat() / total)
                         }
+                        check(total == null || done == total) { "The download was cut short" }
                     }
                 }
             }
+            check(partial.renameTo(out)) { "Couldn't save the download" }
             out
         }
 
@@ -87,16 +110,29 @@ open class GitHubUpdater(private val repo: String, private val asset: String) {
             if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
         val id = installer.createSession(params)
-        installer.openSession(id).use { session ->
-            session.openWrite("base.apk", 0, apk.length()).use { sink -> apk.inputStream().use { it.copyTo(sink) } }
-            val callback = PendingIntent.getBroadcast(
-                context,
-                id,
-                Intent(context, InstallResultReceiver::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
-            )
-            session.commit(callback.intentSender)
+        try {
+            installer.openSession(id).use { session ->
+                session.openWrite("base.apk", 0, apk.length()).use { sink ->
+                    apk.inputStream().use { it.copyTo(sink) }
+                    session.fsync(sink)
+                }
+                val callback = PendingIntent.getBroadcast(
+                    context,
+                    id,
+                    Intent(context, InstallResultReceiver::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                )
+                session.commit(callback.intentSender)
+            }
+        } catch (e: Exception) {
+            // Android keeps unfinished sessions, and their copy of the APK, until they're abandoned.
+            runCatching { installer.abandonSession(id) }
+            throw e
         }
+    }
+
+    private companion object {
+        val OLD_DOWNLOAD = Regex("""update-\d+\.apk(\.part)?""")
     }
 }
 

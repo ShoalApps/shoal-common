@@ -10,7 +10,7 @@ import io.sentry.Sentry
 import io.sentry.android.core.SentryAndroid
 
 /**
- * Error reports, only with your agreement. Crashes and errors go to Shoal's Sentry project so bugs
+ * Error reports, only with your agreement. Crashes and errors go to Cuttle Apps' Sentry project so bugs
  * can be fixed: the error, the app and Android version and the phone model. No account details,
  * no names, no history, no screenshots, no IP address kept. Off unless you say yes.
  * See https://shoalapps.github.io/privacy.html
@@ -34,13 +34,14 @@ class ErrorReports(private val config: Config) {
         val sendLabel: String,
         val declineLabel: String,
         val privacyLabel: String,
+        val privacyUrl: String = PRIVACY_URL,
     )
 
     /** Whether reports are on (for the Settings switch). */
     var enabled by mutableStateOf(false)
         private set
 
-    /** Reporting is only possible in builds made with Shoal's Sentry address. */
+    /** Reporting is only possible in builds made with Cuttle Apps' Sentry address. */
     val available get() = config.dsn.isNotBlank()
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -91,7 +92,7 @@ class ErrorReports(private val config: Config) {
             .setPositiveButton(t(config.sendLabel)) { _, _ -> setEnabled(activity, true) }
             .setNegativeButton(t(config.declineLabel)) { _, _ -> setEnabled(activity, false) }
             .setNeutralButton(t(config.privacyLabel)) { _, _ ->
-                runCatching { activity.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_URL))) }
+                runCatching { activity.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(config.privacyUrl))) }
             }
             .setCancelable(false)
             .show()
