@@ -37,6 +37,9 @@ internal fun releaseAt(url: String, asset: String, next: (String) -> String?): A
     return null
 }
 
+/** Where a release keeps its smaller APK for one processor type: ".../App.apk" is ".../App-arm64-v8a.apk". */
+internal fun apkFor(abi: String, apkUrl: String): String = apkUrl.removeSuffix(".apk") + "-$abi.apk"
+
 /** Enough for a couple of renames, then the release itself. */
 private const val MAX_REDIRECTS = 5
 
@@ -68,14 +71,24 @@ open class GitHubUpdater(private val repo: String, private val asset: String) {
         }
     }
 
-    /** Downloads the APK into the cache, reporting progress from 0 to 1. */
+    /**
+     * Downloads the APK into the cache, reporting progress from 0 to 1. A release may hold smaller
+     * APKs for each processor type beside the one for every phone (see [apkFor]); this phone's is
+     * used when it's there.
+     */
     suspend fun download(http: OkHttpClient, release: AppRelease, dir: File, onProgress: (Float) -> Unit): File =
         withContext(Dispatchers.IO) {
             val out = File(dir, "update-${release.build}.apk")
             // Only a whole download gets the real name; earlier updates aren't needed any more.
             dir.listFiles { f -> f.name.matches(OLD_DOWNLOAD) }?.forEach { it.delete() }
             val partial = File(dir, "${out.name}.part")
-            http.newCall(Request.Builder().url(release.apkUrl).build()).execute().use { resp ->
+            fun ask(url: String) = http.newCall(Request.Builder().url(url).build()).execute()
+            val own = Build.SUPPORTED_ABIS.firstOrNull()?.let { ask(apkFor(it, release.apkUrl)) }
+            val answer = if (own?.isSuccessful == true) own else {
+                own?.close()
+                ask(release.apkUrl)
+            }
+            answer.use { resp ->
                 check(resp.isSuccessful) { "Download failed (${resp.code})" }
                 val body = resp.body ?: error("Empty download")
                 val total = body.contentLength().takeIf { it > 0 }
