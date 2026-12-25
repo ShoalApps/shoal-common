@@ -44,6 +44,11 @@ consent dialog takes the app's own English text and translate function. Construc
 app's newest `build-<n>` release, following GitHub to the new address if the repository moves. Its `InstallResultReceiver` is declared in this library's
 manifest, so apps drop their own.
 
+A release can also hold smaller APKs for one processor type, named after the main one:
+`CuttleTube-arm64-v8a.apk` beside `CuttleTube.apk`. The updater downloads the phone's own when it's
+there. Always keep the main APK, with every processor type and under every name it has had: installed
+copies ask for it by name.
+
 Both are built against Sentry 8.62.0 and OkHttp 4.12.1 with `compileOnly`, so the app supplies
 them. Apps that don't use these classes (Squill) don't carry either.
 

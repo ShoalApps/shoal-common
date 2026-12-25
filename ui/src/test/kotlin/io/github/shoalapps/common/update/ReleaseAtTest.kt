@@ -33,4 +33,11 @@ class ReleaseAtTest {
         assertNull(follow("$old/releases/latest" to "https://github.com.evil.example/a/releases/tag/build-9"))
         assertNull(follow("$old/releases/latest" to "$old/releases/latest"))
     }
+
+    @Test fun aProcessorTypesApkSitsBesideTheOneForEveryPhone() {
+        assertEquals(
+            "$old/releases/download/build-104/Angelfish-arm64-v8a.apk",
+            apkFor("arm64-v8a", "$old/releases/download/build-104/Angelfish.apk"),
+        )
+    }
 }
