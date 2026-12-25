@@ -1,0 +1,171 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.shoalapps.common",
+    "module": "shoal-expressive",
+    "version": "1.0.7",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.shoalapps.common",
+          "module": "shoal-ui",
+          "version": {
+            "requires": "1.0.7"
+          }
+        },
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.09.00"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.5.0-rc01"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "shoal-expressive-1.0.7.aar",
+          "url": "shoal-expressive-1.0.7.aar",
+          "size": 31617,
+          "sha512": "f79d4293ebbda314bb4542267b2457ca277b68fba778140d76fae64dbde17ac3038f9836b7bc4b378ac95f6c0384aab3c43e6917d49a08a37da993d5384c4412",
+          "sha256": "909c07a37f50218d32492cb2dc7311a3090cf66f1269e46629218d018d382ec9",
+          "sha1": "70208fdbfd014398b8218657146b58ba78cc66ec",
+          "md5": "e3fa129dea2bca4b3fe1bb07b2b120a6"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose.material",
+          "module": "material-icons-core",
+          "version": {
+            "requires": "1.7.8"
+          }
+        },
+        {
+          "group": "androidx.compose.animation",
+          "module": "animation"
+        },
+        {
+          "group": "androidx.graphics",
+          "module": "graphics-shapes",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "io.coil-kt.coil3",
+          "module": "coil-compose",
+          "version": {
+            "requires": "3.6.3"
+          }
+        },
+        {
+          "group": "io.github.shoalapps.common",
+          "module": "shoal-ui",
+          "version": {
+            "requires": "1.0.7"
+          }
+        },
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.09.00"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.5.0-rc01"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "shoal-expressive-1.0.7.aar",
+          "url": "shoal-expressive-1.0.7.aar",
+          "size": 31617,
+          "sha512": "f79d4293ebbda314bb4542267b2457ca277b68fba778140d76fae64dbde17ac3038f9836b7bc4b378ac95f6c0384aab3c43e6917d49a08a37da993d5384c4412",
+          "sha256": "909c07a37f50218d32492cb2dc7311a3090cf66f1269e46629218d018d382ec9",
+          "sha1": "70208fdbfd014398b8218657146b58ba78cc66ec",
+          "md5": "e3fa129dea2bca4b3fe1bb07b2b120a6"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "shoal-expressive-1.0.7-sources.jar",
+          "url": "shoal-expressive-1.0.7-sources.jar",
+          "size": 4586,
+          "sha512": "38bc04f7f1c73eeeabcacfa1e142ddbe8c74a38fa061092da2fc3255eba7af37a52189855f82b5aa4182e323b4433fda61ee8234e3c562d963f399fd545061b8",
+          "sha256": "2ab0f771a42b33dff1140d6e7aad0f10143048a094ba3bfebb92738f481d2f3f",
+          "sha1": "5b11b625d0b534cfdfd17846db42c79197a647e6",
+          "md5": "f40e8834ad2a8dab9836715b3b19045d"
+        }
+      ]
+    }
+  ]
+}
